@@ -1,0 +1,22 @@
+# Instructor-only files — solution not published to the public repo
+terraform/
+.github/
+
+# Claude Code project settings
+.claude/
+
+# Terraform local files (if ever committed by mistake)
+*.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform/
+.terraform.lock.hcl
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# macOS
+.DS_Store
