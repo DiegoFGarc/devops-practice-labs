@@ -78,16 +78,16 @@ cd app
 # Build the Docker image
 docker build -t devops-lab:local .
 
-# Run the container (maps port 5000 on your machine to port 5000 in the container)
-docker run -p 5000:5000 devops-lab:local
+# Run the container (maps port 8080 on your machine to port 8080 in the container)
+docker run -p 8080:8080 devops-lab:local
 ```
 
 Open a second terminal and test the three endpoints:
 
 ```bash
-curl http://localhost:5000/
-curl http://localhost:5000/health
-curl http://localhost:5000/info
+curl http://localhost:8080/
+curl http://localhost:8080/health
+curl http://localhost:8080/info
 ```
 
 **Expected responses:**
@@ -172,7 +172,7 @@ This is the most important step — pay attention to every field.
 3. Under **Container — 1:**
    - **Name:** `devops-lab`
    - **Image URI:** paste your ECR URI + `:latest`
-   - **Port mappings:** container port `5000`, protocol TCP
+   - **Port mappings:** container port `8080`, protocol TCP
    - **Environment variables:** add `ENV` = `production`
    - **Log collection:** leave enabled (sends logs to CloudWatch automatically)
 4. Click **Create**
@@ -194,7 +194,7 @@ Look at the JSON tab of the task definition you just created. You will recognize
 3. Under **Networking:**
    - **VPC:** select the default VPC
    - **Subnets:** select any two subnets
-   - **Security group:** create a new one, allow inbound TCP on port **5000** from anywhere
+   - **Security group:** create a new one, allow inbound TCP on port **8080** from anywhere
    - **Public IP:** **Turned on**
 4. Skip the load balancer for now (we'll add one in Terraform)
 5. Click **Create**
@@ -210,9 +210,9 @@ Wait ~1 minute for the task to reach **RUNNING** state.
 3. In your terminal:
 
 ```bash
-curl http://<public-ip>:5000/
-curl http://<public-ip>:5000/health
-curl http://<public-ip>:5000/info
+curl http://<public-ip>:8080/
+curl http://<public-ip>:8080/health
+curl http://<public-ip>:8080/info
 ```
 
 Your Flask app is running on AWS — served directly from a Fargate container.
@@ -275,7 +275,7 @@ Create `variables.tf` and define at minimum:
 - `app_version` (default: `"latest"`) — will hold the Docker image tag
 - `vpc_cidr` (default: `"10.0.0.0/16"`)
 - `public_subnet_cidrs` (list of 2 CIDRs for two Availability Zones)
-- `container_port` (default: `5000`)
+- `container_port` (default: `8080`)
 - `task_cpu` and `task_memory` (use Fargate's smallest: `"256"` and `"512"`)
 
 ### 3.3 — ECR repository (`ecr.tf`)
@@ -299,7 +299,7 @@ Create two security groups:
 - **ALB SG:** allows inbound HTTP (port 80) from anywhere (`0.0.0.0/0`)
 - **ECS SG:** allows inbound on `var.container_port` **only from the ALB security group** — not from the internet
 
-> **Think about it:** In Phase 2 you opened port 5000 to the internet directly. Why is the ALB approach better?
+> **Think about it:** In Phase 2 you opened port 8080 to the internet directly. Why is the ALB approach better?
 
 ### 3.6 — IAM Role (`iam.tf`)
 
